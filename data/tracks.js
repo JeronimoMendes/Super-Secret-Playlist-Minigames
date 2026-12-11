@@ -1,0 +1,22 @@
+// Tracks for Name That Intro. `id` is the Spotify track id.
+module.exports = [
+  { id: '3a9djmE79knuLMyGjiWdhf', title: 'Valsa', artist: 'Leo Middea' },
+  { id: '7M3HuQRRAm1QD4kftmq0bb', title: 'Amour plastique', artist: 'Videoclub, Adèle Castillon, Mattyeux' },
+  { id: '5I0FpjL8ntcB3Z6MA4F1IH', title: 'Larme à gauche', artist: 'Vendredi sur Mer' },
+  { id: '1mEDDQWNgMiNWAiMz30Q0h', title: 'A Porta', artist: 'Mari Froes, Phill Veras' },
+  { id: '05ZUxHiGT7VR6ShJjhwJxn', title: 'Down the Line', artist: 'Beach Fossils' },
+  { id: '5a3xaU8Xq6mtUnnFD1kAUZ', title: 'Rita', artist: 'Primeira Dama' },
+  { id: '4iTCY29czaXBLj9luDoDDU', title: 'O Navio Dela', artist: 'Manel Cruz' },
+  { id: '5MIWSBgVPyHoT3PG4ScjR6', title: 'Guimarães', artist: 'Mano a Mano' },
+  { id: '6ajamBF0Lrmizka3L7dkkE', title: 'Marigold', artist: 'Nice Weather for Ducks' },
+  { id: '7qPxLPiY3YghRcbMfdf6vt', title: 'Sleep Around', artist: 'Fugly' },
+  { id: '0FacMzEkAcdnaCw3sQTKDa', title: 'Your Friends', artist: 'Flying Cages' },
+  { id: '6MuBu77oRvjqViktfnwtBf', title: 'Ahhhhh', artist: 'Bruno Pernadas' },
+  { id: '1pCXYzAYnNm1bcu1Hb5AH3', title: 'Juniper', artist: 'Toulouse' },
+  { id: '3Yvk0ZLxMlt6ioasvdN6vB', title: 'Lemon Boy', artist: 'Cavetown' },
+  { id: '0jcHQTvfHCH1LETpdMdHJo', title: 'Let Me In', artist: 'Snowmine' },
+  { id: '1oeNCfrMm1nweKvYNYX0fi', title: 'Só Um Beijo', artist: 'Luísa Sobral, Salvador Sobral' },
+  { id: '4KSdMPaJC89L9NkPgybCDb', title: 'Carolina, Carol Bela', artist: 'Toquinho, Jorge Ben Jor' },
+  { id: '1zkv7xawuzN0qkzaab1vmu', title: 'Anda estragar-me os planos', artist: 'Salvador Sobral' },
+  { id: '5sPQZv8GaaGrRFLa5dDzRK', title: 'Haul', artist: 'Christian Löffler, Mohna' },
+];

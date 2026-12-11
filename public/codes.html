@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musical Codes</title>
+<style>
+  :root {
+    --bg: #15121a; --panel: #211c28; --ink: #f3ece2; --muted: #9a90a6;
+    --g: #33c2b0; --g-deep: #1b8577; --hot: #ff6f4f;
+    --n: #d9c9a8; --card: #f6efe3; --card-ink: #2a2230;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { min-height: 100vh; }
+  button, input { font: inherit; }
+  button { cursor: pointer; border: 0; border-radius: 999px; padding: .6em 1.1em; font-weight: 650;
+    background: #2f2838; color: var(--ink); transition: transform .08s, background .15s; }
+  button:hover { background: #3b3346; }
+  button:active { transform: scale(.97); }
+  button.primary { background: var(--ink); color: var(--bg); }
+  button.primary:hover { background: #fff; }
+  button:disabled { opacity: .4; cursor: default; }
+  input { background: #2a2432; color: var(--ink); border: 1px solid #3b3346; border-radius: 999px;
+    padding: .6em 1em; outline: none; }
+  input:focus { border-color: var(--muted); }
+
+  /* ---------- home ---------- */
+  .back { position: absolute; top: 18px; left: 20px; color: var(--muted); text-decoration: none; font-weight: 600; }
+  .back:hover { color: var(--ink); }
+  #home { display: grid; place-items: center; min-height: 100vh; padding: 24px; text-align: center; }
+  .vinyl { width: 170px; height: 170px; border-radius: 50%; margin: 0 auto 26px; position: relative;
+    background: repeating-radial-gradient(circle, #1d1a21 0 2px, #0e0c10 2px 4px);
+    box-shadow: 0 20px 60px #0008; animation: spin 6s linear infinite; }
+  .vinyl::after { content: ""; position: absolute; inset: 34%; border-radius: 50%;
+    background: conic-gradient(var(--hot) 0 50%, var(--g) 50% 100%); }
+  .vinyl::before { content: ""; position: absolute; inset: 47%; border-radius: 50%; background: var(--bg); z-index: 1; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  h1 { font-size: clamp(2rem, 6vw, 3.2rem); margin: 0 0 .2em; letter-spacing: -.02em; }
+  .tag { color: var(--muted); margin: 0 0 1.6em; }
+  .stack { display: grid; gap: 12px; justify-items: center; }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  #nameInput { width: 16em; text-align: center; }
+  #joinCode { width: 8em; text-transform: uppercase; text-align: center; letter-spacing: .2em; }
+  .rules { max-width: 540px; margin: 32px auto 0; color: var(--muted); font-size: .92rem; line-height: 1.55; text-align: left; }
+  .rules b { color: var(--ink); }
+
+  /* ---------- game ---------- */
+  #game { display: none; max-width: 1100px; margin: 0 auto; padding: 18px 16px 40px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .brand { font-weight: 800; letter-spacing: -.01em; }
+  .room { color: var(--muted); font-size: .9rem; }
+  .room code { color: var(--ink); background: #2a2432; padding: .15em .5em; border-radius: 6px; letter-spacing: .15em; }
+  .players { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; background: #2a2432; border-radius: 999px; padding: .4em .9em; font-weight: 650; font-size: .92rem; }
+  .chip .dot { width: 8px; height: 8px; border-radius: 50%; background: #554c60; }
+  .chip.on .dot { background: #5be37d; box-shadow: 0 0 8px #5be37d; }
+  .chip.giving { outline: 2px solid var(--ink); }
+  .chip .role { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .chip.me { cursor: pointer; }
+
+  .status { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    background: var(--panel); border-radius: 18px; padding: 12px 18px; margin-bottom: 14px; }
+  .stat { display: flex; align-items: baseline; gap: 8px; }
+  .stat .n { font-size: 1.8rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--g); }
+  .stat .label { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .set { display: flex; align-items: center; gap: 6px; }
+  .set .label { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-right: 4px; }
+  .rec { width: 18px; height: 18px; border-radius: 50%; background: repeating-radial-gradient(circle, #3a3342 0 1px, #2a2432 1px 3px); position: relative; }
+  .rec::after { content: ""; position: absolute; inset: 35%; border-radius: 50%; background: var(--hot); }
+  .rec.used { opacity: .2; }
+  .rec.used::after { background: #666; }
+
+  .cluebar { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+    min-height: 58px; margin-bottom: 14px; text-align: center; }
+  .clue { font-size: 1.4rem; font-weight: 800; }
+  .clue small { color: var(--muted); font-weight: 600; font-size: .85rem; margin-left: .4em; }
+  #clueWord { width: 15em; max-width: 60vw; } #clueNum { width: 4.5em; text-align: center; }
+  .hint { color: var(--muted); }
+  .big { font-size: 1.5rem; font-weight: 800; }
+  .big.won { color: var(--g); } .big.lost { color: var(--hot); }
+
+  .board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .card { position: relative; aspect-ratio: 1.55; border-radius: 14px; background: var(--card); color: var(--card-ink);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    padding: 8px 6px; user-select: none; overflow: hidden;
+    box-shadow: 0 2px 0 #0003, 0 8px 18px #0004; transition: transform .12s, box-shadow .12s, background .25s, color .25s; }
+  .card.pick { cursor: pointer; }
+  .card.pick:hover { transform: translateY(-2px); box-shadow: 0 4px 0 #0003, 0 12px 24px #0005; }
+  .card .kind { position: absolute; top: 7px; left: 9px; font-size: .62rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .1em; opacity: .5; }
+  .card[data-tag="song"] .kind::before { content: "♪ "; }
+  .card[data-tag="artist"] .kind::before { content: "★ "; }
+  .card[data-tag="motif"] .kind::before { content: "◆ "; }
+  .card .word { font-weight: 800; font-size: clamp(.78rem, 1.9vw, 1.2rem); line-height: 1.1; letter-spacing: -.01em; }
+  .card .sub { font-size: clamp(.58rem, 1.1vw, .74rem); opacity: .55; margin-top: 4px; font-style: italic; }
+  .card.long .word { font-size: clamp(.68rem, 1.5vw, .98rem); }
+
+  /* your own secret key */
+  .card.k-g { box-shadow: inset 0 0 0 4px var(--g), 0 8px 18px #0004; background: #dcf4f0; }
+  .card.k-x { background: #3a3340; color: #f3ece2; box-shadow: inset 0 0 0 4px #000, 0 8px 18px #0004; }
+  .card.k-x .kind::after { content: " · ✕"; }
+
+  /* B-side markers */
+  .marks { position: absolute; bottom: 6px; left: 0; right: 0; display: flex; justify-content: center; gap: 4px; }
+  .mark { font-size: .6rem; font-weight: 700; padding: .15em .5em; border-radius: 999px; background: #a6936c; color: #fff;
+    text-transform: uppercase; letter-spacing: .05em; max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card.dead { opacity: .45; }
+
+  /* found / scratched */
+  .card.found { background: linear-gradient(145deg, var(--g), var(--g-deep)); color: #fff; box-shadow: 0 2px 0 #0003; }
+  .card.found::before { content: ""; position: absolute; right: -16px; bottom: -16px; width: 56px; height: 56px; border-radius: 50%;
+    background: repeating-radial-gradient(circle, #0002 0 1px, transparent 1px 3px); }
+  .card.scratched { background: repeating-radial-gradient(circle at 50% 50%, #1d1a21 0 2px, #0b0a0d 2px 4px); color: #fff; }
+  .card.scratched::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(115deg, transparent 47%, var(--hot) 48%, var(--hot) 50%, transparent 51%); }
+
+  /* end of game: both keys as a strip */
+  .keys { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; display: flex; }
+  .keys span { flex: 1; }
+  .keys .g { background: var(--g); } .keys .x { background: #000; } .keys .n { background: transparent; }
+
+  .legend { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-top: 16px; color: var(--muted); font-size: .82rem; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; }
+  .controls { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .log { margin: 20px auto 0; max-width: 620px; color: var(--muted); font-size: .85rem; line-height: 1.6;
+    max-height: 9.6em; overflow: auto; text-align: center; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(30px); opacity: 0;
+    background: var(--ink); color: var(--bg); padding: .7em 1.2em; border-radius: 999px; font-weight: 650;
+    transition: .2s; pointer-events: none; z-index: 10; }
+  #toast.show { opacity: 1; transform: translateX(-50%); }
+
+  @media (max-width: 640px) {
+    .board { gap: 6px; }
+    .card { border-radius: 10px; aspect-ratio: 1.05; padding: 4px; }
+    .card .kind, .card .sub { display: none; }
+    .mark { font-size: .5rem; padding: .1em .35em; }
+  }
+</style>
+</head>
+<body>
+
+<section id="home">
+  <a href="/" class="back">← All games</a>
+  <div>
+    <div class="vinyl" aria-hidden="true"></div>
+    <h1>Musical Codes</h1>
+    <p class="tag">A two-player co-op word game about music. Play it with a friend online.</p>
+    <div class="stack">
+      <input id="nameInput" maxlength="20" placeholder="Your name" aria-label="Your name">
+      <div class="row" id="createRow">
+        <button class="primary" id="createBtn">New room</button>
+        <input id="joinCode" maxlength="4" placeholder="CODE" aria-label="Room code">
+        <button id="joinBtn">Join</button>
+      </div>
+    </div>
+    <div class="rules">
+      <p><b>You and a friend, two screens.</b> Create a room and send them the link. You both see the same 25 cards, but each of you holds a different <b>secret key</b>: 9 cards are your secret tracks (teal) and 3 are <b>scratched records</b> (dark).</p>
+      <p>Take turns. The clue-giver drops a one-word clue and a number; the other player guesses using the giver's key. Find a secret track and keep going. Hit a <b>B-side</b> and the turn ends. Hit a scratched record and you both lose.</p>
+      <p>Together, find all <b>15 secret tracks</b> before the set ends. You have 9 clues in total.</p>
+    </div>
+  </div>
+</section>
+
+<section id="game">
+  <header>
+    <div>
+      <div class="brand"><a href="/" style="color:inherit;text-decoration:none" title="All games">← </a>Musical Codes</div>
+      <div class="room">Room <code id="roomCode"></code> · <a href="#" id="copyLink" style="color:inherit">copy invite link</a></div>
+    </div>
+    <div class="players" id="players"></div>
+  </header>
+
+  <div class="status">
+    <div class="stat"><span class="n" id="found">0</span><span class="label">of 15 secret tracks found</span></div>
+    <div class="set" id="set"></div>
+  </div>
+
+  <div class="cluebar" id="cluebar"></div>
+  <div class="board" id="board"></div>
+
+  <div class="legend">
+    <span><i style="background:#dcf4f0;box-shadow:inset 0 0 0 2px var(--g)"></i>your secret track</span>
+    <span><i style="background:#3a3340"></i>your scratched record</span>
+    <span><i style="background:var(--g)"></i>found</span>
+    <span><i style="background:#a6936c;border-radius:99px"></i>B-side for that player</span>
+  </div>
+  <div class="controls"><button id="newGame">New board</button></div>
+  <div class="log" id="log"></div>
+</section>
+
+<div id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const token = localStorage.getItem('mc-token') || (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
+localStorage.setItem('mc-token', token);
+let code = null, es = null, s = null;
+
+$('nameInput').value = localStorage.getItem('mc-name') || '';
+const myName = () => $('nameInput').value.trim() || localStorage.getItem('mc-name') || '';
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+async function api(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, token }) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'Something went wrong');
+  return data;
+}
+const act = (body) => api(`/api/rooms/${code}/action`, body).catch((e) => toast(e.message));
+
+function goHome(msg) {
+  if (es) es.close();
+  history.replaceState(null, '', '/codes');
+  $('home').style.display = ''; $('game').style.display = 'none';
+  if (msg) toast(msg);
+}
+
+function enter(c) {
+  const n = $('nameInput').value.trim();
+  if (n) localStorage.setItem('mc-name', n);
+  code = c.toUpperCase();
+  history.replaceState(null, '', `/r/${code}`);
+  $('home').style.display = 'none'; $('game').style.display = 'block';
+  $('roomCode').textContent = code;
+  if (es) es.close();
+  es = new EventSource(`/api/rooms/${code}/events?token=${encodeURIComponent(token)}&name=${encodeURIComponent(myName())}`);
+  es.onmessage = (e) => { s = JSON.parse(e.data); render(); };
+  es.onerror = () => {
+    fetch(`/api/rooms/${code}/events`, { method: 'HEAD' }).then((r) => {
+      if (r.status === 404) goHome('That room no longer exists.');
+    });
+  };
+}
+
+function render() {
+  const me = s.you, partner = me >= 0 ? 1 - me : -1;
+  const guesser = 1 - s.giver;
+  const bothIn = s.players[0].joined && s.players[1].joined;
+  const playing = s.status === 'playing';
+
+  // players
+  $('players').innerHTML = s.players.map((p, i) => {
+    const role = !playing ? '' : i === s.giver ? 'clue-giver' : 'guesser';
+    return `<span class="chip ${p.online ? 'on' : ''} ${i === s.giver && playing ? 'giving' : ''} ${i === me ? 'me' : ''}" data-seat="${i}" title="${i === me ? 'Click to rename' : ''}">
+      <span class="dot"></span>${p.joined ? esc(p.name) : 'Waiting…'}${i === me ? ' (you)' : ''}
+      ${p.joined && role ? `<span class="role">${role}</span>` : ''}</span>`;
+  }).join('') + (me < 0 ? '<span class="chip">Watching</span>' : '');
+  const mine = document.querySelector('.chip.me');
+  if (mine) mine.onclick = () => {
+    const n = prompt('Your name', s.players[me].name);
+    if (n && n.trim()) { localStorage.setItem('mc-name', n.trim()); act({ type: 'name', name: n.trim() }); }
+  };
+
+  $('found').textContent = s.found;
+  $('set').innerHTML = '<span class="label">Clues left</span>' +
+    Array.from({ length: s.rounds }, (_, i) => `<span class="rec ${i >= s.roundsLeft ? 'used' : ''}"></span>`).join('');
+
+  // clue bar
+  const bar = $('cluebar');
+  const P = (i) => esc(s.players[i].name);
+  if (s.status === 'won') {
+    bar.innerHTML = `<div class="big won">🎉 You found every secret track!</div>`;
+  } else if (s.status === 'lost') {
+    const scratched = s.cards.some((c) => c.scratched);
+    bar.innerHTML = `<div class="big lost">${scratched ? 'Scratched record — the needle skipped. Game over.' : 'The set is over. Game over.'}</div>`;
+  } else if (!bothIn) {
+    bar.innerHTML = `<div class="hint">Waiting for your partner. Send them the invite link:</div><button class="primary" id="inviteBtn">Copy invite link</button>`;
+    $('inviteBtn').onclick = copyLink;
+  } else if (me < 0) {
+    bar.innerHTML = s.clue
+      ? `<div class="clue">“${esc(s.clue.word)}” · ${s.clue.num}</div><div class="hint">${P(guesser)} is guessing</div>`
+      : `<div class="hint">${P(s.giver)} is thinking of a clue…</div>`;
+  } else if (me === s.giver && !s.clue) {
+    // keep what the clue-giver is typing when other updates arrive
+    if ($('clueWord') && bar.dataset.game === String(s.game)) return renderRest();
+    bar.dataset.game = s.game;
+    bar.innerHTML = `<input id="clueWord" placeholder="One-word clue" maxlength="40">
+      <input id="clueNum" type="number" min="0" max="9" value="2" aria-label="Number">
+      <button class="primary" id="giveClue">Drop clue</button>`;
+    const send = () => {
+      const word = $('clueWord').value.trim();
+      if (!word) return toast('Type a clue first');
+      if (/\s/.test(word)) return toast('Clues are one word');
+      if (s.cards.some((c) => !c.found && c.w.toLowerCase() === word.toLowerCase())) return toast('You can’t use a word on the board');
+      act({ type: 'clue', word, num: $('clueNum').value });
+    };
+    $('giveClue').onclick = send;
+    $('clueWord').onkeydown = (e) => { if (e.key === 'Enter') send(); };
+    $('clueWord').focus();
+  } else if (me === s.giver) {
+    bar.innerHTML = `<div class="clue">“${esc(s.clue.word)}” · ${s.clue.num}</div><div class="hint">${P(partner)} is guessing…</div>`;
+  } else if (!s.clue) {
+    bar.innerHTML = `<div class="hint">${P(s.giver)} is thinking of a clue…</div>`;
+  } else {
+    bar.innerHTML = `<div class="clue">“${esc(s.clue.word)}” · ${s.clue.num}<small>tap cards · ${s.guesses} guessed</small></div>
+      <button id="stopBtn" ${s.guesses < 1 ? 'disabled' : ''}>Stop guessing</button>`;
+    $('stopBtn').onclick = () => act({ type: 'stop' });
+  }
+
+  if (!$('clueWord')) delete bar.dataset.game;
+  renderRest();
+}
+
+function renderRest() {
+  const me = s.you, guesser = 1 - s.giver, playing = s.status === 'playing';
+  const bothIn = s.players[0].joined && s.players[1].joined;
+  const P = (i) => esc(s.players[i].name);
+  // board
+  const canPick = playing && bothIn && me === guesser && !!s.clue;
+  const board = $('board'); board.innerHTML = '';
+  s.cards.forEach((c, i) => {
+    const el = document.createElement('div');
+    const blocked = c.found || c.bside[s.giver];
+    const cls = ['card'];
+    if (c.found) cls.push('found');
+    else if (c.scratched) cls.push('scratched');
+    else if (c.mine && c.mine !== 'n') cls.push('k-' + c.mine);
+    if (!c.found && c.bside[0] && c.bside[1]) cls.push('dead');
+    if (canPick && !blocked) cls.push('pick');
+    if (c.w.length > 13) cls.push('long');
+    el.className = cls.join(' ');
+    el.dataset.tag = c.tag;
+    const marks = c.found ? '' : [0, 1].filter((p) => c.bside[p]).map((p) => `<span class="mark">B-side · ${P(p)}</span>`).join('');
+    const keys = c.keys ? `<span class="keys">${c.keys.map((k) => `<span class="${k}"></span>`).join('')}</span>` : '';
+    el.innerHTML = `<span class="kind">${esc(c.tag)}</span><span class="word">${esc(c.w)}</span><span class="sub">${esc(c.sub)}</span>
+      ${marks ? `<span class="marks">${marks}</span>` : ''}${keys}`;
+    el.onclick = () => {
+      if (!canPick) {
+        if (playing && bothIn && me === s.giver && s.clue) toast('Your partner is guessing — no hints! 🤐');
+        return;
+      }
+      if (blocked) return toast('That card is already out for this clue-giver');
+      act({ type: 'reveal', index: i });
+    };
+    board.appendChild(el);
+  });
+
+  $('newGame').style.display = me < 0 ? 'none' : '';
+  $('newGame').textContent = playing ? 'New board' : 'Play again';
+  $('log').innerHTML = s.log.slice().reverse().map((l) => `<div>${esc(l)}</div>`).join('');
+}
+
+function copyLink(e) {
+  if (e) e.preventDefault();
+  const link = `${location.origin}/r/${code}`;
+  navigator.clipboard?.writeText(link).then(() => toast('Invite link copied'), () => toast(link));
+}
+
+$('createBtn').onclick = async () => {
+  try { const { code } = await api('/api/rooms', { kind: 'codes' }); enter(code); } catch (e) { toast(e.message); }
+};
+$('joinBtn').onclick = () => {
+  const c = $('joinCode').value.trim();
+  if (c.length !== 4) return toast('Room codes are 4 letters');
+  enter(c);
+};
+$('joinCode').onkeydown = (e) => { if (e.key === 'Enter') $('joinBtn').click(); };
+$('copyLink').onclick = copyLink;
+$('newGame').onclick = () => (s.status !== 'playing' || confirm('Deal a new board? This ends the current game.')) && act({ type: 'newGame' });
+
+// Opening an invite link: ask for a name first, then join.
+const m = location.pathname.match(/^\/r\/([A-Za-z]{4})/);
+if (m) {
+  if (localStorage.getItem('mc-name')) enter(m[1]);
+  else {
+    $('joinCode').value = m[1].toUpperCase();
+    $('createRow').innerHTML = `<button class="primary" id="joinInvite">Join room ${m[1].toUpperCase()}</button>`;
+    $('joinInvite').onclick = () => enter(m[1]);
+    $('nameInput').onkeydown = (e) => { if (e.key === 'Enter') enter(m[1]); };
+    $('nameInput').focus();
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music Minigames</title>
+<style>
+  :root { --bg: #15121a; --panel: #211c28; --ink: #f3ece2; --muted: #9a90a6; --a: #ff6f4f; --b: #33c2b0; --gold: #ffd23f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 64px 20px; text-align: center; }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); margin: 0 0 .2em; letter-spacing: -.02em; }
+  .tag { color: var(--muted); margin: 0 0 2.4em; }
+  .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; text-align: left; }
+  .game { display: block; background: var(--panel); border-radius: 22px; padding: 26px; text-decoration: none; color: inherit;
+    transition: transform .15s, box-shadow .15s; box-shadow: 0 0 0 1px #2a2432; }
+  .game:hover { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--ink), 0 16px 40px #0006; }
+  .art { height: 120px; border-radius: 14px; margin-bottom: 18px; display: grid; place-items: center; position: relative; overflow: hidden; }
+  .codes .art { background: linear-gradient(135deg, #2b2533, #1b1720); }
+  .codes .grid { display: grid; grid-template-columns: repeat(5, 26px); gap: 5px; }
+  .codes .grid i { height: 18px; border-radius: 4px; background: #f6efe3; }
+  .codes .grid i.g { background: var(--b); } .codes .grid i.x { background: #000; box-shadow: inset 0 0 0 1px #555; }
+  .intro .art { background: linear-gradient(135deg, #33201f, #1b1720); }
+  .eq { display: flex; gap: 7px; align-items: flex-end; height: 70px; }
+  .eq i { width: 13px; border-radius: 7px; background: linear-gradient(var(--a), var(--gold)); animation: eq 1s ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay: -.2s; } .eq i:nth-child(3) { animation-delay: -.5s; }
+  .eq i:nth-child(4) { animation-delay: -.7s; } .eq i:nth-child(5) { animation-delay: -.35s; }
+  @keyframes eq { 0%, 100% { height: 20%; } 50% { height: 100%; } }
+  h2 { margin: 0 0 .3em; font-size: 1.4rem; }
+  p { margin: 0; color: var(--muted); line-height: 1.5; }
+  .meta { margin-top: 14px; font-size: .8rem; color: var(--ink); opacity: .7; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Music Minigames</h1>
+  <p class="tag">Pick a game, make a room, send the link to a friend.</p>
+  <div class="games">
+    <a class="game codes" href="/codes">
+      <div class="art"><div class="grid">
+        <i></i><i class="g"></i><i></i><i></i><i class="g"></i>
+        <i></i><i></i><i class="x"></i><i class="g"></i><i></i>
+        <i class="g"></i><i></i><i></i><i></i><i class="g"></i>
+      </div></div>
+      <h2>Musical Codes</h2>
+      <p>Co-op word game. Give one-word clues to help your partner find all 15 secret tracks before the set ends.</p>
+      <div class="meta">2 players · co-op · ~15 min</div>
+    </a>
+    <a class="game intro" href="/intro">
+      <div class="art"><div class="eq"><i></i><i></i><i></i><i></i><i></i></div></div>
+      <h2>Name That Intro</h2>
+      <p>Hear a song, pick it from four options before your friend does. Faster right answers score more.</p>
+      <div class="meta">2 players · versus · ~5 min · sound on</div>
+    </a>
+  </div>
+</main>
+</body>
+</html>

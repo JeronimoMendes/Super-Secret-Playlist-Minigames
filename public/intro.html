@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name That Intro</title>
+<style>
+  :root {
+    --bg: #15121a; --panel: #211c28; --panel2: #2a2432; --ink: #f3ece2; --muted: #9a90a6;
+    --a: #ff6f4f; --b: #33c2b0; --ok: #5be37d; --bad: #ff5d73; --gold: #ffd23f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { min-height: 100vh; }
+  button, input { font: inherit; }
+  button { cursor: pointer; border: 0; border-radius: 999px; padding: .6em 1.1em; font-weight: 650;
+    background: #2f2838; color: var(--ink); transition: transform .08s, background .15s; }
+  button:hover { background: #3b3346; }
+  button:active { transform: scale(.97); }
+  button.primary { background: var(--ink); color: var(--bg); }
+  button.primary:hover { background: #fff; }
+  button:disabled { opacity: .45; cursor: default; transform: none; }
+  input { background: var(--panel2); color: var(--ink); border: 1px solid #3b3346; border-radius: 999px; padding: .6em 1em; outline: none; }
+  input:focus { border-color: var(--muted); }
+  a { color: inherit; }
+  .back { position: absolute; top: 18px; left: 20px; color: var(--muted); text-decoration: none; font-weight: 600; }
+  .back:hover { color: var(--ink); }
+
+  /* ---------- home ---------- */
+  #home { display: grid; place-items: center; min-height: 100vh; padding: 24px; text-align: center; }
+  .eq { display: flex; gap: 8px; justify-content: center; align-items: flex-end; height: 90px; margin-bottom: 26px; }
+  .eq i { width: 16px; border-radius: 8px; background: linear-gradient(var(--a), var(--gold)); animation: eq 1s ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay: -.2s; background: linear-gradient(var(--b), var(--gold)); }
+  .eq i:nth-child(3) { animation-delay: -.5s; }
+  .eq i:nth-child(4) { animation-delay: -.7s; background: linear-gradient(var(--b), var(--gold)); }
+  .eq i:nth-child(5) { animation-delay: -.35s; }
+  @keyframes eq { 0%, 100% { height: 20%; } 50% { height: 100%; } }
+  h1 { font-size: clamp(2rem, 6vw, 3.2rem); margin: 0 0 .2em; letter-spacing: -.02em; }
+  .tag { color: var(--muted); margin: 0 0 1.6em; }
+  .stack { display: grid; gap: 12px; justify-items: center; }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  #nameInput { width: 16em; text-align: center; }
+  #joinCode { width: 8em; text-transform: uppercase; text-align: center; letter-spacing: .2em; }
+  .rules { max-width: 520px; margin: 32px auto 0; color: var(--muted); font-size: .92rem; line-height: 1.55; text-align: left; }
+  .rules b { color: var(--ink); }
+
+  /* ---------- game ---------- */
+  #game { display: none; max-width: 760px; margin: 0 auto; padding: 18px 16px 40px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .brand { font-weight: 800; }
+  .brand a { text-decoration: none; color: var(--muted); }
+  .room { color: var(--muted); font-size: .9rem; }
+  .room code { color: var(--ink); background: var(--panel2); padding: .15em .5em; border-radius: 6px; letter-spacing: .15em; }
+  .players { display: flex; gap: 8px; }
+  .chip { display: flex; align-items: center; gap: 10px; background: var(--panel2); border-radius: 14px; padding: .45em .9em; }
+  .chip .dot { width: 8px; height: 8px; border-radius: 50%; background: #554c60; }
+  .chip.on .dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .chip .nm { font-weight: 650; font-size: .92rem; }
+  .chip .sc { font-weight: 800; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  .chip.p0 .sc { color: var(--a); } .chip.p1 .sc { color: var(--b); }
+  .chip .st { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+
+  .stage { background: var(--panel); border-radius: 22px; padding: 18px; margin-bottom: 16px; }
+  .roundline { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: .85rem;
+    text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; }
+  .bar { height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; margin-bottom: 16px; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--a)); border-radius: 3px; }
+
+  .player { position: relative; height: 80px; border-radius: 12px; overflow: hidden; background: #000; }
+  .player iframe { display: block; border-radius: 12px; }
+  .mask { position: absolute; inset: 0 56px 0 0; background: #1b1720; display: flex; align-items: center; gap: 14px;
+    padding: 0 16px; border-radius: 12px 0 0 12px; transition: opacity .4s; }
+  .mask .disc { width: 56px; height: 56px; flex: none; border-radius: 50%;
+    background: repeating-radial-gradient(circle, #2c2633 0 2px, #141117 2px 4px); position: relative; }
+  .mask .disc::after { content: ""; position: absolute; inset: 36%; border-radius: 50%; background: conic-gradient(var(--a) 0 50%, var(--b) 50%); }
+  .spinning .mask .disc { animation: spin 1.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .mask .q { font-weight: 800; font-size: 1.1rem; }
+  .mask .q small { display: block; color: var(--muted); font-weight: 500; font-size: .8rem; margin-top: 2px; }
+  .revealed .mask { opacity: 0; pointer-events: none; }
+
+  .big { text-align: center; min-height: 64px; display: flex; flex-direction: column; justify-content: center; margin-top: 14px; }
+  .big .count { font-size: 3rem; font-weight: 900; line-height: 1; }
+  .big .msg { font-size: 1.2rem; font-weight: 750; }
+  .big .msg small { display: block; color: var(--muted); font-weight: 500; font-size: .85rem; margin-top: 4px; }
+
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .choice { text-align: left; border-radius: 16px; padding: 14px 16px; background: var(--panel2); position: relative; min-height: 74px;
+    display: flex; flex-direction: column; justify-content: center; }
+  .choice:hover:not(:disabled) { background: #3b3346; }
+  .choice .t { font-weight: 800; font-size: 1.05rem; line-height: 1.2; }
+  .choice .ar { color: var(--muted); font-size: .85rem; margin-top: 3px; font-weight: 500; }
+  .choice.picked { box-shadow: inset 0 0 0 3px var(--ink); }
+  .choice.right { background: color-mix(in srgb, var(--ok) 28%, var(--panel2)); box-shadow: inset 0 0 0 3px var(--ok); opacity: 1; }
+  .choice.wrong { background: color-mix(in srgb, var(--bad) 22%, var(--panel2)); opacity: 1; }
+  .choice .who { position: absolute; top: 8px; right: 10px; display: flex; gap: 4px; }
+  .choice .who span { font-size: .7rem; font-weight: 800; padding: .15em .5em; border-radius: 999px; color: #15121a; }
+  .who .p0 { background: var(--a); } .who .p1 { background: var(--b); }
+
+  .actions { display: flex; justify-content: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; align-items: center; }
+  .hint { color: var(--muted); text-align: center; font-size: .9rem; }
+  .panel { text-align: center; padding: 10px 0; }
+  .panel h2 { margin: .2em 0; font-size: 1.6rem; }
+  .history { margin-top: 16px; text-align: left; }
+  .hrow { display: grid; grid-template-columns: 1.6em 1fr auto auto; gap: 10px; align-items: center; padding: 8px 4px;
+    border-bottom: 1px solid #2a2432; font-size: .92rem; }
+  .hrow .n { color: var(--muted); }
+  .hrow .pts { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 3.5em; text-align: right; }
+  .pts.p0 { color: var(--a); } .pts.p1 { color: var(--b); } .pts.zero { color: #5c5366; }
+  .hrow a { color: var(--muted); font-size: .8rem; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(30px); opacity: 0;
+    background: var(--ink); color: var(--bg); padding: .7em 1.2em; border-radius: 999px; font-weight: 650;
+    transition: .2s; pointer-events: none; z-index: 10; }
+  #toast.show { opacity: 1; transform: translateX(-50%); }
+  @media (max-width: 560px) {
+    .choices { grid-template-columns: 1fr; }
+    .choice { min-height: 60px; }
+  }
+</style>
+</head>
+<body>
+
+<section id="home">
+  <a href="/" class="back">← All games</a>
+  <div>
+    <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>Name That Intro</h1>
+    <p class="tag">Two players, one song, four guesses. Who knows the music best?</p>
+    <div class="stack">
+      <input id="nameInput" maxlength="20" placeholder="Your name" aria-label="Your name">
+      <div class="row" id="createRow">
+        <button class="primary" id="createBtn">New room</button>
+        <input id="joinCode" maxlength="4" placeholder="CODE" aria-label="Room code">
+        <button id="joinBtn">Join</button>
+      </div>
+    </div>
+    <div class="rules">
+      <p><b>Create a room and send your friend the link.</b> You'll both hear the same song at the same moment, from a hidden Spotify player.</p>
+      <p>Pick the right song out of four. <b>Faster right answers score more</b>, and the quickest right answer gets a +100 bonus. Ten songs per game.</p>
+      <p>Sound comes from Spotify: a 30-second preview, or the full song if you're logged in to Spotify in this browser.</p>
+    </div>
+  </div>
+</section>
+
+<section id="game">
+  <header>
+    <div>
+      <div class="brand"><a href="/" title="All games">←</a> Name That Intro</div>
+      <div class="room">Room <code id="roomCode"></code> · <a href="#" id="copyLink">copy invite link</a></div>
+    </div>
+    <div class="players" id="players"></div>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="roundline"><span id="roundTxt"></span><span id="timeTxt"></span></div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="player">
+      <div id="embed"></div>
+      <div class="mask"><div class="disc"></div><div class="q" id="maskTxt">Mystery track<small>Which song is this?</small></div></div>
+    </div>
+    <div class="big" id="big"></div>
+  </div>
+
+  <div id="main"></div>
+  <div class="actions" id="actions"></div>
+</section>
+
+<div id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const token = localStorage.getItem('mc-token') || (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
+localStorage.setItem('mc-token', token);
+let code = null, es = null, s = null, offset = 0;
+$('nameInput').value = localStorage.getItem('mc-name') || '';
+const myName = () => $('nameInput').value.trim() || localStorage.getItem('mc-name') || '';
+const now = () => Date.now() + offset; // server clock
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2400);
+}
+async function api(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, token }) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'Something went wrong');
+  return data;
+}
+const act = (body) => api(`/api/rooms/${code}/action`, body).catch((e) => toast(e.message));
+
+/* ---------------- Spotify player ---------------- */
+let IFrameAPI = null, ctrl = null, creating = false;
+let loadedUri = null, readyUri = null, reportedRound = null, scheduledKey = null;
+let lastPlayback = { uri: null, playing: false };
+
+window.onSpotifyIframeApiReady = (A) => { IFrameAPI = A; if (s) syncAudio(); };
+
+function onPlayerReady() {
+  readyUri = loadedUri;
+  if (s) syncAudio();
+}
+
+function syncAudio() {
+  if (!IFrameAPI) return;
+  const active = s.uri && ['loading', 'playing', 'reveal'].includes(s.phase);
+  if (!active) { if (ctrl && lastPlayback.playing) ctrl.pause(); return; }
+
+  if (!ctrl) {
+    if (creating) return;
+    creating = true; loadedUri = s.uri;
+    IFrameAPI.createController($('embed'), { width: '100%', height: 80, uri: s.uri }, (c) => {
+      ctrl = c;
+      c.addListener('ready', onPlayerReady);
+      c.addListener('playback_update', (e) => {
+        lastPlayback = { uri: e.data.playingURI, playing: !e.data.isPaused };
+      });
+    });
+    return;
+  }
+  if (loadedUri !== s.uri) {
+    if (lastPlayback.playing) ctrl.pause();
+    loadedUri = s.uri; readyUri = null;
+    ctrl.loadUri(s.uri);
+    return;
+  }
+  if (s.phase === 'loading' && readyUri === s.uri && reportedRound !== `${s.game}:${s.round}`) {
+    reportedRound = `${s.game}:${s.round}`;
+    act({ type: 'loaded', round: s.round });
+  }
+  const key = `${s.game}:${s.round}`;
+  if (s.phase === 'playing' && scheduledKey !== key) {
+    scheduledKey = key;
+    setTimeout(() => {
+      if (s.phase === 'playing' && `${s.game}:${s.round}` === key) ctrl.play();
+    }, Math.max(0, s.startAt - now()));
+  }
+}
+
+/* ---------------- rooms ---------------- */
+function goHome(msg) {
+  if (es) es.close();
+  history.replaceState(null, '', '/intro');
+  $('home').style.display = ''; $('game').style.display = 'none';
+  if (msg) toast(msg);
+}
+
+function enter(c) {
+  const n = $('nameInput').value.trim();
+  if (n) localStorage.setItem('mc-name', n);
+  code = c.toUpperCase();
+  history.replaceState(null, '', `/r/${code}`);
+  $('home').style.display = 'none'; $('game').style.display = 'block';
+  $('roomCode').textContent = code;
+  if (!document.querySelector('script[data-spotify]')) {
+    const sc = document.createElement('script');
+    sc.src = 'https://open.spotify.com/embed/iframe-api/v1'; sc.async = true; sc.dataset.spotify = '1';
+    document.body.appendChild(sc);
+  }
+  if (es) es.close();
+  es = new EventSource(`/api/rooms/${code}/events?token=${encodeURIComponent(token)}&name=${encodeURIComponent(myName())}`);
+  es.onmessage = (e) => {
+    s = JSON.parse(e.data);
+    offset = s.serverNow - Date.now();
+    if (s.kind !== 'intro') { location.href = `/r/${code}`; return; }
+    render(); syncAudio();
+  };
+  es.onerror = () => {
+    fetch(`/api/rooms/${code}/events`, { method: 'HEAD' }).then((r) => { if (r.status === 404) goHome('That room no longer exists.'); });
+  };
+}
+
+/* ---------------- rendering ---------------- */
+const P = (i) => esc(s.players[i].name);
+const fmtS = (ms) => (ms / 1000).toFixed(1) + 's';
+
+function render() {
+  const me = s.you;
+  const bothIn = s.players[0].joined && s.players[1].joined;
+
+  $('players').innerHTML = s.players.map((p, i) => {
+    let st = '';
+    if (s.phase === 'lobby') st = s.ready[i] ? 'ready' : p.joined ? 'not ready' : '';
+    if (s.phase === 'playing') st = s.answers[i] ? 'answered' : 'thinking…';
+    return `<div class="chip p${i} ${p.online ? 'on' : ''}"><span class="dot"></span>
+      <div><div class="nm">${p.joined ? esc(p.name) : 'Waiting…'}${i === me ? ' (you)' : ''}</div><div class="st">${st}</div></div>
+      <span class="sc">${s.scores[i]}</span></div>`;
+  }).join('');
+
+  const stage = $('stage');
+  stage.style.display = s.phase === 'lobby' || s.phase === 'over' ? 'none' : '';
+  stage.classList.toggle('revealed', s.phase === 'reveal');
+  stage.classList.toggle('spinning', s.phase === 'playing');
+  $('roundTxt').textContent = s.round ? `Song ${s.round} of ${s.rounds}` : '';
+
+  const main = $('main'), actions = $('actions');
+  main.innerHTML = ''; actions.innerHTML = '';
+
+  if (s.phase === 'lobby') {
+    if (!bothIn) {
+      main.innerHTML = `<div class="panel"><h2>Waiting for your friend</h2><p class="hint">Send them the invite link. You'll both press Ready to start.</p></div>`;
+      actions.innerHTML = `<button class="primary" id="inviteBtn">Copy invite link</button>`;
+      $('inviteBtn').onclick = copyLink;
+      if (me >= 0 && !s.ready[me]) actions.insertAdjacentHTML('beforeend', `<button id="readyBtn">I'm ready</button>`);
+    } else {
+      main.innerHTML = `<div class="panel"><h2>${s.ready[me] ? 'Waiting for ' + P(1 - me) + '…' : 'Ready to play?'}</h2>
+        <p class="hint">Turn your sound on. 10 songs, 20 seconds each to answer.</p></div>`;
+      if (me >= 0 && !s.ready[me]) actions.innerHTML = `<button class="primary" id="readyBtn">I'm ready 🔊</button>`;
+    }
+    if ($('readyBtn')) $('readyBtn').onclick = () => act({ type: 'ready' });
+    return;
+  }
+
+  if (s.phase === 'over') {
+    const [a, b] = s.scores;
+    const win = a === b ? 'It’s a tie!' : `${P(a > b ? 0 : 1)} wins!`;
+    main.innerHTML = `<div class="panel"><div class="hint">Final score</div><h2>🏆 ${win}</h2>
+      <p style="font-size:1.4rem;font-weight:800"><span style="color:var(--a)">${P(0)} ${a}</span> &nbsp;·&nbsp; <span style="color:var(--b)">${b} ${P(1)}</span></p></div>
+      <div class="history">${s.history.map((h, i) => `<div class="hrow"><span class="n">${i + 1}</span>
+        <span><b>${esc(h.title)}</b> <span class="hint">· ${esc(h.artist)}</span><br><a href="https://open.spotify.com/track/${h.id}" target="_blank" rel="noopener">Open in Spotify ↗</a></span>
+        ${[0, 1].map((p) => { const x = h.answers[p]; return `<span class="pts p${p} ${!x || !x.points ? 'zero' : ''}">${x ? (x.points ? '+' + x.points : '✗') : '–'}</span>`; }).join('')}
+      </div>`).join('')}</div>`;
+    if (me >= 0) actions.innerHTML = `<button class="primary" id="againBtn">Play again</button>`;
+    if ($('againBtn')) $('againBtn').onclick = () => act({ type: 'again' });
+    return;
+  }
+
+  // choices (loading / playing / reveal)
+  const mine = me >= 0 ? s.answers[me] : null;
+  const canAnswer = s.phase === 'playing' && me >= 0 && !mine;
+  main.innerHTML = `<div class="choices">${s.choices.map((c, i) => {
+    const cls = ['choice'];
+    if (s.phase === 'reveal') cls.push(i === s.answer ? 'right' : (s.answers.some((a) => a && a.choice === i) ? 'wrong' : ''));
+    else if (mine && mine.choice === i) cls.push('picked');
+    const who = s.phase === 'reveal'
+      ? [0, 1].filter((p) => s.answers[p] && s.answers[p].choice === i).map((p) => `<span class="p${p}">${P(p)}</span>`).join('') : '';
+    return `<button class="${cls.join(' ')}" data-i="${i}" ${canAnswer ? '' : 'disabled'}>
+      <span class="t">${esc(c.title)}</span><span class="ar">${esc(c.artist)}</span>${who ? `<span class="who">${who}</span>` : ''}</button>`;
+  }).join('')}</div>`;
+  main.querySelectorAll('.choice').forEach((b) => b.onclick = () => {
+    if (now() < s.startAt) return toast('Wait for the music!');
+    main.querySelectorAll('.choice').forEach((x) => x.disabled = true);
+    b.classList.add('picked');
+    act({ type: 'answer', choice: Number(b.dataset.i) });
+  });
+
+  if (s.phase === 'reveal') {
+    const nextReady = me >= 0 && s.next[me];
+    actions.innerHTML = me >= 0 ? `<button class="primary" id="nextBtn" ${nextReady ? 'disabled' : ''}>${s.round >= s.rounds ? 'See results' : 'Next song'}</button>` : '';
+    actions.insertAdjacentHTML('beforeend', `<span class="hint" id="nextHint"></span>`);
+    if ($('nextBtn')) $('nextBtn').onclick = () => act({ type: 'next' });
+  }
+}
+
+// timers, countdown and the big message under the player
+function tick() {
+  requestAnimationFrame(tick);
+  if (!s || $('game').style.display === 'none') return;
+  const big = $('big'), bar = $('barFill'), me = s.you;
+  let html = '', width = 0, time = '';
+  if (s.phase === 'loading') {
+    html = `<div class="msg">Cueing up the next song…</div>`;
+  } else if (s.phase === 'playing') {
+    const t = now();
+    if (t < s.startAt) {
+      html = `<div class="count">${Math.ceil((s.startAt - t) / 1000)}</div>`;
+      width = 100;
+    } else {
+      const left = Math.max(0, s.deadline - t);
+      width = (left / s.answerMs) * 100; time = Math.ceil(left / 1000) + 's';
+      const mine = me >= 0 && s.answers[me];
+      const silent = t - s.startAt > 2500 && !(lastPlayback.playing && lastPlayback.uri === s.uri);
+      html = mine
+        ? `<div class="msg">Locked in after ${fmtS(mine.ms)}<small>${s.answers[1 - me] ? 'Revealing…' : 'Waiting for ' + P(1 - me) + '…'}</small></div>`
+        : `<div class="msg">🎧 Listen and pick the song!${silent ? '<small>No sound? Tap ▶ on the right of the player.</small>' : ''}</div>`;
+    }
+  } else if (s.phase === 'reveal') {
+    const r = s.choices[s.answer];
+    const parts = [0, 1].map((p) => {
+      const a = s.answers[p];
+      if (!a) return `${P(p)}: no answer`;
+      return `${P(p)}: ${a.correct ? `✓ ${fmtS(a.ms)} · +${a.points}${a.first ? ' ⚡' : ''}` : '✗'}`;
+    });
+    html = `<div class="msg">It was “${esc(r.title)}”<small>${parts.join(' &nbsp;·&nbsp; ')}</small></div>`;
+    const left = Math.max(0, s.revealAt + s.revealMs - now());
+    width = (left / s.revealMs) * 100;
+    const nh = $('nextHint');
+    if (nh) {
+      const waiting = [0, 1].filter((p) => !s.next[p]).length;
+      nh.textContent = `Next in ${Math.ceil(left / 1000)}s${me >= 0 && s.next[me] && waiting ? ' · waiting for ' + s.players[1 - me].name : ''}`;
+    }
+  }
+  if (big.dataset.html !== html) { big.innerHTML = html; big.dataset.html = html; }
+  bar.style.width = width + '%';
+  $('timeTxt').textContent = time;
+}
+requestAnimationFrame(tick);
+
+function copyLink(e) {
+  if (e) e.preventDefault();
+  const link = `${location.origin}/r/${code}`;
+  navigator.clipboard?.writeText(link).then(() => toast('Invite link copied'), () => toast(link));
+}
+
+$('createBtn').onclick = async () => {
+  try { const { code } = await api('/api/rooms', { kind: 'intro' }); enter(code); } catch (e) { toast(e.message); }
+};
+$('joinBtn').onclick = () => {
+  const c = $('joinCode').value.trim();
+  if (c.length !== 4) return toast('Room codes are 4 letters');
+  enter(c);
+};
+$('joinCode').onkeydown = (e) => { if (e.key === 'Enter') $('joinBtn').click(); };
+$('copyLink').onclick = copyLink;
+
+const m = location.pathname.match(/^\/r\/([A-Za-z]{4})/);
+if (m) {
+  if (localStorage.getItem('mc-name')) enter(m[1]);
+  else {
+    $('joinCode').value = m[1].toUpperCase();
+    $('createRow').innerHTML = `<button class="primary" id="joinInvite">Join room ${m[1].toUpperCase()}</button>`;
+    $('joinInvite').onclick = () => enter(m[1]);
+    $('nameInput').onkeydown = (e) => { if (e.key === 'Enter') enter(m[1]); };
+    $('nameInput').focus();
+  }
+}
+</script>
+</body>
+</html>

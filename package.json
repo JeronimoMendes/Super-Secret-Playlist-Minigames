@@ -1,0 +1,9 @@
+{
+  "name": "music-minigames",
+  "version": "1.0.0",
+  "description": "Two-player music minigames played over the network",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
