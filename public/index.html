@@ -27,6 +27,15 @@
   .eq i:nth-child(2) { animation-delay: -.2s; } .eq i:nth-child(3) { animation-delay: -.5s; }
   .eq i:nth-child(4) { animation-delay: -.7s; } .eq i:nth-child(5) { animation-delay: -.35s; }
   @keyframes eq { 0%, 100% { height: 20%; } 50% { height: 100%; } }
+  .truths .art { background: linear-gradient(135deg, #2f2a17, #1b1720); }
+  .facts { position: relative; width: 150px; height: 84px; }
+  .facts i { position: absolute; top: 4px; left: 50%; width: 54px; height: 74px; margin-left: -27px; border-radius: 9px;
+    background: #f6efe3; box-shadow: 0 6px 16px #0007; display: grid; place-items: center;
+    font-style: normal; font-weight: 900; font-size: 1.4rem; color: var(--bg); }
+  .facts i:nth-child(1) { transform: translateX(-46px) rotate(-12deg); }
+  .facts i:nth-child(3) { transform: translateX(46px) rotate(12deg); }
+  .facts i:nth-child(2) { z-index: 1; background: var(--gold); animation: lift 2.4s ease-in-out infinite; }
+  @keyframes lift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
   h2 { margin: 0 0 .3em; font-size: 1.4rem; }
   p { margin: 0; color: var(--muted); line-height: 1.5; }
   .meta { margin-top: 14px; font-size: .8rem; color: var(--ink); opacity: .7; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
@@ -52,6 +61,12 @@
       <h2>Name That Intro</h2>
       <p>Hear a song, pick it from four options before your friend does. Faster right answers score more.</p>
       <div class="meta">2 players · versus · ~5 min · sound on</div>
+    </a>
+    <a class="game truths" href="/truths">
+      <div class="art"><div class="facts"><i>✓</i><i>?</i><i>✓</i></div></div>
+      <h2>Two Truths &amp; a Track</h2>
+      <p>Three facts about an artist, one of them made up. Spot the lie faster than your friend, then hear the song.</p>
+      <div class="meta">2 players · versus · ~5 min</div>
     </a>
   </div>
 </main>

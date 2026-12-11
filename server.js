@@ -9,12 +9,13 @@ const crypto = require('crypto');
 const GAMES = {
   codes: require('./games/codes'),
   intro: require('./games/intro'),
+  truths: require('./games/truths'),
 };
 
 const PORT = Number(process.env.PORT) || 3000;
 const ROOM_TTL_MS = 24 * 60 * 60 * 1000;
 const PAGES = Object.fromEntries(
-  ['index.html', 'codes.html', 'intro.html'].map((f) => [f, fs.readFileSync(path.join(__dirname, 'public', f))]),
+  ['index.html', 'codes.html', 'intro.html', 'truths.html'].map((f) => [f, fs.readFileSync(path.join(__dirname, 'public', f))]),
 );
 
 const rooms = new Map();
@@ -152,13 +153,14 @@ const server = http.createServer(async (req, res) => {
     return json(res, 404, { error: 'Not found.' });
   }
 
-  // pages: /, /codes, /intro, and invite links /r/CODE (served as that room's game)
+  // pages: /, /codes, /intro, /truths, and invite links /r/CODE (served as that room's game)
   if (parts[0] === 'r' && parts[1]) {
     const room = rooms.get(parts[1].toUpperCase());
     return html(res, room ? GAMES[room.kind].page : 'index.html');
   }
   if (parts[0] === 'codes') return html(res, 'codes.html');
   if (parts[0] === 'intro') return html(res, 'intro.html');
+  if (parts[0] === 'truths') return html(res, 'truths.html');
   return html(res, 'index.html');
 });
 

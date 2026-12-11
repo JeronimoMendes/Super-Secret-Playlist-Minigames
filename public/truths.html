@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two Truths &amp; a Track</title>
+<style>
+  :root {
+    --bg: #15121a; --panel: #211c28; --panel2: #2a2432; --ink: #f3ece2; --muted: #9a90a6;
+    --a: #ff6f4f; --b: #33c2b0; --ok: #5be37d; --bad: #ff5d73; --gold: #ffd23f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { min-height: 100vh; }
+  button, input { font: inherit; }
+  button { cursor: pointer; border: 0; border-radius: 999px; padding: .6em 1.1em; font-weight: 650;
+    background: #2f2838; color: var(--ink); transition: transform .08s, background .15s; }
+  button:hover { background: #3b3346; }
+  button:active { transform: scale(.97); }
+  button.primary { background: var(--ink); color: var(--bg); }
+  button.primary:hover { background: #fff; }
+  button:disabled { opacity: .45; cursor: default; transform: none; }
+  input { background: var(--panel2); color: var(--ink); border: 1px solid #3b3346; border-radius: 999px; padding: .6em 1em; outline: none; }
+  input:focus { border-color: var(--muted); }
+  a { color: inherit; }
+  .back { position: absolute; top: 18px; left: 20px; color: var(--muted); text-decoration: none; font-weight: 600; }
+  .back:hover { color: var(--ink); }
+
+  /* ---------- home ---------- */
+  #home { display: grid; place-items: center; min-height: 100vh; padding: 24px; text-align: center; }
+  .cards { position: relative; height: 96px; width: 170px; margin: 0 auto 26px; }
+  .cards i { position: absolute; top: 8px; left: 50%; width: 62px; height: 82px; margin-left: -31px; border-radius: 10px;
+    background: #f6efe3; box-shadow: 0 6px 18px #0007; display: grid; place-items: center;
+    font-style: normal; font-weight: 900; font-size: 1.6rem; color: var(--bg); }
+  .cards i:nth-child(1) { transform: translateX(-52px) rotate(-12deg); }
+  .cards i:nth-child(3) { transform: translateX(52px) rotate(12deg); }
+  .cards i:nth-child(2) { z-index: 1; background: var(--gold); animation: lift 2.4s ease-in-out infinite; }
+  @keyframes lift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  h1 { font-size: clamp(2rem, 6vw, 3.2rem); margin: 0 0 .2em; letter-spacing: -.02em; }
+  .tag { color: var(--muted); margin: 0 0 1.6em; }
+  .stack { display: grid; gap: 12px; justify-items: center; }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  #nameInput { width: 16em; text-align: center; }
+  #joinCode { width: 8em; text-transform: uppercase; text-align: center; letter-spacing: .2em; }
+  .rules { max-width: 520px; margin: 32px auto 0; color: var(--muted); font-size: .92rem; line-height: 1.55; text-align: left; }
+  .rules b { color: var(--ink); }
+
+  /* ---------- game ---------- */
+  #game { display: none; max-width: 760px; margin: 0 auto; padding: 18px 16px 40px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .brand { font-weight: 800; }
+  .brand a { text-decoration: none; color: var(--muted); }
+  .room { color: var(--muted); font-size: .9rem; }
+  .room code { color: var(--ink); background: var(--panel2); padding: .15em .5em; border-radius: 6px; letter-spacing: .15em; }
+  .players { display: flex; gap: 8px; }
+  .chip { display: flex; align-items: center; gap: 10px; background: var(--panel2); border-radius: 14px; padding: .45em .9em; }
+  .chip .dot { width: 8px; height: 8px; border-radius: 50%; background: #554c60; }
+  .chip.on .dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  .chip .nm { font-weight: 650; font-size: .92rem; }
+  .chip .sc { font-weight: 800; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+  .chip.p0 .sc { color: var(--a); } .chip.p1 .sc { color: var(--b); }
+  .chip .st { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+
+  .stage { background: var(--panel); border-radius: 22px; padding: 18px; margin-bottom: 16px; }
+  .roundline { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: .85rem;
+    text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; }
+  .bar { height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; margin-bottom: 16px; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--gold), var(--a)); border-radius: 3px; }
+  .about { text-align: center; }
+  .about small { display: block; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 650; }
+  .about .subj { font-size: clamp(1.4rem, 4.5vw, 1.9rem); font-weight: 850; letter-spacing: -.01em; margin-top: 2px; }
+
+  .big { text-align: center; min-height: 56px; display: flex; flex-direction: column; justify-content: center; margin-top: 10px; }
+  .big .count { font-size: 3rem; font-weight: 900; line-height: 1; }
+  .big .msg { font-size: 1.15rem; font-weight: 750; }
+  .big .msg small { display: block; color: var(--muted); font-weight: 500; font-size: .85rem; margin-top: 4px; }
+
+  .stmts { display: grid; gap: 10px; transition: filter .3s, opacity .3s; }
+  .counting .stmts { filter: blur(9px); opacity: .5; pointer-events: none; }
+  .stmt { display: grid; grid-template-columns: 2.2em 1fr; gap: 12px; align-items: start; text-align: left; width: 100%;
+    border-radius: 16px; padding: 14px 16px; background: var(--panel2); position: relative; font-weight: 600; line-height: 1.4; }
+  button.stmt:hover:not(:disabled) { background: #3b3346; }
+  .stmt .l { width: 2.2em; height: 2.2em; border-radius: 50%; display: grid; place-items: center; background: #3b3346;
+    font-weight: 850; font-size: .9rem; color: var(--muted); }
+  .stmt .tx { padding-top: .2em; padding-right: 4.5em; }
+  .stmt.picked { box-shadow: inset 0 0 0 3px var(--ink); }
+  .stmt.picked .l { background: var(--ink); color: var(--bg); }
+  .stmt.lie { background: color-mix(in srgb, var(--gold) 16%, var(--panel2)); box-shadow: inset 0 0 0 3px var(--gold); }
+  .stmt.lie .l { background: var(--gold); color: var(--bg); }
+  .stmt.truth { opacity: .8; }
+  .stmt .badge { display: inline-block; font-size: .68rem; font-weight: 850; letter-spacing: .08em; text-transform: uppercase;
+    padding: .2em .6em; border-radius: 999px; margin-right: 6px; vertical-align: 1px; }
+  .badge.f { background: var(--gold); color: var(--bg); }
+  .badge.t { background: color-mix(in srgb, var(--ok) 30%, var(--panel2)); color: var(--ok); }
+  .stmt .src { color: var(--muted); font-size: .78rem; font-weight: 500; margin-left: 4px; }
+  .stmt .who { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; }
+  .stmt .who span { font-size: .7rem; font-weight: 800; padding: .15em .5em; border-radius: 999px; color: #15121a; }
+  .who .p0 { background: var(--a); } .who .p1 { background: var(--b); }
+
+  .truth-box { margin-top: 14px; padding: 12px 16px; border-radius: 14px; background: #1b1720; line-height: 1.45; display: none; }
+  .truth-box b { color: var(--gold); }
+  .revealed .truth-box { display: block; }
+
+  .player { position: relative; height: 80px; border-radius: 12px; overflow: hidden; background: #000; margin-top: 14px; }
+  .player iframe { display: block; border-radius: 12px; }
+  .mask { position: absolute; inset: 0; background: #1b1720; display: flex; align-items: center; gap: 14px;
+    padding: 0 16px; border-radius: 12px; transition: opacity .4s; }
+  .mask .disc { width: 56px; height: 56px; flex: none; border-radius: 50%;
+    background: repeating-radial-gradient(circle, #2c2633 0 2px, #141117 2px 4px); position: relative; }
+  .mask .disc::after { content: ""; position: absolute; inset: 36%; border-radius: 50%; background: conic-gradient(var(--a) 0 50%, var(--b) 50%); }
+  .mask .q { font-weight: 800; font-size: 1rem; }
+  .mask .q small { display: block; color: var(--muted); font-weight: 500; font-size: .8rem; margin-top: 2px; }
+  .revealed .mask { opacity: 0; pointer-events: none; }
+
+  .actions { display: flex; justify-content: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; align-items: center; }
+  .hint { color: var(--muted); text-align: center; font-size: .9rem; }
+  .panel { text-align: center; padding: 10px 0; }
+  .panel h2 { margin: .2em 0; font-size: 1.6rem; }
+  .history { margin-top: 16px; text-align: left; }
+  .hrow { display: grid; grid-template-columns: 1.6em 1fr auto auto; gap: 10px; align-items: center; padding: 8px 4px;
+    border-bottom: 1px solid #2a2432; font-size: .92rem; }
+  .hrow .n { color: var(--muted); }
+  .hrow .lie { color: var(--muted); font-size: .82rem; }
+  .hrow .pts { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 3.5em; text-align: right; }
+  .pts.p0 { color: var(--a); } .pts.p1 { color: var(--b); } .pts.zero { color: #5c5366; }
+  .hrow a { color: var(--muted); font-size: .8rem; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(30px); opacity: 0;
+    background: var(--ink); color: var(--bg); padding: .7em 1.2em; border-radius: 999px; font-weight: 650;
+    transition: .2s; pointer-events: none; z-index: 10; }
+  #toast.show { opacity: 1; transform: translateX(-50%); }
+  @media (max-width: 560px) {
+    .stage { padding: 14px; }
+    .stmt { padding: 12px; gap: 10px; }
+    .stmt .tx { padding-right: 0; }
+    .stmt .who { position: static; grid-column: 2; }
+  }
+</style>
+</head>
+<body>
+
+<section id="home">
+  <a href="/" class="back">← All games</a>
+  <div>
+    <div class="cards" aria-hidden="true"><i>✓</i><i>?</i><i>✓</i></div>
+    <h1>Two Truths &amp; a Track</h1>
+    <p class="tag">Three facts about an artist. One of them is made up. Can you spot it?</p>
+    <div class="stack">
+      <input id="nameInput" maxlength="20" placeholder="Your name" aria-label="Your name">
+      <div class="row" id="createRow">
+        <button class="primary" id="createBtn">New room</button>
+        <input id="joinCode" maxlength="4" placeholder="CODE" aria-label="Room code">
+        <button id="joinBtn">Join</button>
+      </div>
+    </div>
+    <div class="rules">
+      <p><b>Create a room and send your friend the link.</b> Each round is about one artist or song. You both see three statements: two are true, one is a lie.</p>
+      <p>Pick the lie within 25 seconds. <b>Faster right answers score more</b>, and the quickest right answer gets a +100 bonus. Eight rounds per game.</p>
+      <p>After each round you'll see the truth and hear the song through Spotify: a 30-second preview, or the full song if you're logged in to Spotify in this browser.</p>
+    </div>
+  </div>
+</section>
+
+<section id="game">
+  <header>
+    <div>
+      <div class="brand"><a href="/" title="All games">←</a> Two Truths &amp; a Track</div>
+      <div class="room">Room <code id="roomCode"></code> · <a href="#" id="copyLink">copy invite link</a></div>
+    </div>
+    <div class="players" id="players"></div>
+  </header>
+
+  <div class="stage" id="stage">
+    <div class="roundline"><span id="roundTxt"></span><span id="timeTxt"></span></div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="about"><small>Which one is the lie?</small><div class="subj" id="subject"></div></div>
+    <div class="big" id="big"></div>
+    <div id="main"></div>
+    <div class="truth-box" id="truthBox"></div>
+    <div class="player">
+      <div id="embed"></div>
+      <div class="mask"><div class="disc"></div><div class="q">Mystery track<small>Spot the lie, then have a listen.</small></div></div>
+    </div>
+  </div>
+
+  <div id="panel"></div>
+  <div class="actions" id="actions"></div>
+</section>
+
+<div id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const token = localStorage.getItem('mc-token') || (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
+localStorage.setItem('mc-token', token);
+let code = null, es = null, s = null, offset = 0;
+$('nameInput').value = localStorage.getItem('mc-name') || '';
+const myName = () => $('nameInput').value.trim() || localStorage.getItem('mc-name') || '';
+const now = () => Date.now() + offset; // server clock
+const LETTERS = 'ABC';
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2400);
+}
+async function api(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, token }) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'Something went wrong');
+  return data;
+}
+const act = (body) => api(`/api/rooms/${code}/action`, body).catch((e) => toast(e.message));
+
+/* ---------------- Spotify player ---------------- */
+// The round's track is cued (hidden under the mask) while players guess, and
+// starts playing at the reveal.
+let IFrameAPI = null, ctrl = null, creating = false;
+let loadedUri = null, readyUri = null, playedKey = null;
+let lastPlayback = { uri: null, playing: false };
+
+window.onSpotifyIframeApiReady = (A) => { IFrameAPI = A; if (s) syncAudio(); };
+
+function onPlayerReady() {
+  readyUri = loadedUri;
+  if (s) syncAudio();
+}
+
+function syncAudio() {
+  if (!IFrameAPI) return;
+  const active = s.uri && ['playing', 'reveal'].includes(s.phase);
+  if (!active) { if (ctrl && lastPlayback.playing) ctrl.pause(); return; }
+
+  if (!ctrl) {
+    if (creating) return;
+    creating = true; loadedUri = s.uri;
+    IFrameAPI.createController($('embed'), { width: '100%', height: 80, uri: s.uri }, (c) => {
+      ctrl = c;
+      c.addListener('ready', onPlayerReady);
+      c.addListener('playback_update', (e) => {
+        lastPlayback = { uri: e.data.playingURI, playing: !e.data.isPaused };
+      });
+    });
+    return;
+  }
+  if (loadedUri !== s.uri) {
+    if (lastPlayback.playing) ctrl.pause();
+    loadedUri = s.uri; readyUri = null;
+    ctrl.loadUri(s.uri);
+    return;
+  }
+  if (s.phase === 'playing' && lastPlayback.playing) ctrl.pause();
+  const key = `${s.game}:${s.round}`;
+  if (s.phase === 'reveal' && readyUri === s.uri && playedKey !== key) {
+    playedKey = key;
+    ctrl.play();
+  }
+}
+
+/* ---------------- rooms ---------------- */
+function goHome(msg) {
+  if (es) es.close();
+  history.replaceState(null, '', '/truths');
+  $('home').style.display = ''; $('game').style.display = 'none';
+  if (msg) toast(msg);
+}
+
+function enter(c) {
+  const n = $('nameInput').value.trim();
+  if (n) localStorage.setItem('mc-name', n);
+  code = c.toUpperCase();
+  history.replaceState(null, '', `/r/${code}`);
+  $('home').style.display = 'none'; $('game').style.display = 'block';
+  $('roomCode').textContent = code;
+  if (!document.querySelector('script[data-spotify]')) {
+    const sc = document.createElement('script');
+    sc.src = 'https://open.spotify.com/embed/iframe-api/v1'; sc.async = true; sc.dataset.spotify = '1';
+    document.body.appendChild(sc);
+  }
+  if (es) es.close();
+  es = new EventSource(`/api/rooms/${code}/events?token=${encodeURIComponent(token)}&name=${encodeURIComponent(myName())}`);
+  es.onmessage = (e) => {
+    s = JSON.parse(e.data);
+    offset = s.serverNow - Date.now();
+    if (s.kind !== 'truths') { location.href = `/r/${code}`; return; }
+    render(); syncAudio();
+  };
+  es.onerror = () => {
+    fetch(`/api/rooms/${code}/events`, { method: 'HEAD' }).then((r) => { if (r.status === 404) goHome('That room no longer exists.'); });
+  };
+}
+
+/* ---------------- rendering ---------------- */
+const P = (i) => esc(s.players[i].name);
+const fmtS = (ms) => (ms / 1000).toFixed(1) + 's';
+const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return 'source'; } };
+
+function render() {
+  const me = s.you;
+  const bothIn = s.players[0].joined && s.players[1].joined;
+
+  $('players').innerHTML = s.players.map((p, i) => {
+    let st = '';
+    if (s.phase === 'lobby') st = s.ready[i] ? 'ready' : p.joined ? 'not ready' : '';
+    if (s.phase === 'playing') st = s.answers[i] ? 'answered' : 'thinking…';
+    return `<div class="chip p${i} ${p.online ? 'on' : ''}"><span class="dot"></span>
+      <div><div class="nm">${p.joined ? esc(p.name) : 'Waiting…'}${i === me ? ' (you)' : ''}</div><div class="st">${st}</div></div>
+      <span class="sc">${s.scores[i]}</span></div>`;
+  }).join('');
+
+  const stage = $('stage');
+  const inRound = s.phase === 'playing' || s.phase === 'reveal';
+  stage.style.display = inRound ? '' : 'none';
+  stage.classList.toggle('revealed', s.phase === 'reveal');
+  $('roundTxt').textContent = s.round ? `Round ${s.round} of ${s.rounds}` : '';
+  $('subject').textContent = s.subject || '';
+
+  const main = $('main'), panel = $('panel'), actions = $('actions');
+  main.innerHTML = ''; panel.innerHTML = ''; actions.innerHTML = ''; $('truthBox').innerHTML = '';
+
+  if (s.phase === 'lobby') {
+    if (!bothIn) {
+      panel.innerHTML = `<div class="panel"><h2>Waiting for your friend</h2><p class="hint">Send them the invite link. You'll both press Ready to start.</p></div>`;
+      actions.innerHTML = `<button class="primary" id="inviteBtn">Copy invite link</button>`;
+      $('inviteBtn').onclick = copyLink;
+      if (me >= 0 && !s.ready[me]) actions.insertAdjacentHTML('beforeend', `<button id="readyBtn">I'm ready</button>`);
+    } else {
+      panel.innerHTML = `<div class="panel"><h2>${me >= 0 && s.ready[me] ? 'Waiting for ' + P(1 - me) + '…' : 'Ready to play?'}</h2>
+        <p class="hint">8 rounds, 25 seconds each to spot the lie. Turn your sound on for the reveal.</p></div>`;
+      if (me >= 0 && !s.ready[me]) actions.innerHTML = `<button class="primary" id="readyBtn">I'm ready 🔊</button>`;
+    }
+    if ($('readyBtn')) $('readyBtn').onclick = () => act({ type: 'ready' });
+    return;
+  }
+
+  if (s.phase === 'over') {
+    const [a, b] = s.scores;
+    const win = a === b ? 'It’s a tie!' : `${P(a > b ? 0 : 1)} wins!`;
+    panel.innerHTML = `<div class="panel"><div class="hint">Final score</div><h2>🏆 ${win}</h2>
+      <p style="font-size:1.4rem;font-weight:800"><span style="color:var(--a)">${P(0)} ${a}</span> &nbsp;·&nbsp; <span style="color:var(--b)">${b} ${P(1)}</span></p></div>
+      <div class="history">${s.history.map((h, i) => `<div class="hrow"><span class="n">${i + 1}</span>
+        <span><b>${esc(h.subject)}</b><br><span class="lie">Lie: ${esc(h.lie)}</span><br>
+        <a href="https://open.spotify.com/track/${esc(h.id)}" target="_blank" rel="noopener">${esc(h.title || 'Track')} · ${esc(h.artist || '')} ↗</a></span>
+        ${[0, 1].map((p) => { const x = h.answers[p]; return `<span class="pts p${p} ${!x || !x.points ? 'zero' : ''}">${x ? (x.points ? '+' + x.points : '✗') : '–'}</span>`; }).join('')}
+      </div>`).join('')}</div>`;
+    if (me >= 0) actions.innerHTML = `<button class="primary" id="againBtn">Play again</button>`;
+    if ($('againBtn')) $('againBtn').onclick = () => act({ type: 'again' });
+    return;
+  }
+
+  // statements (playing / reveal)
+  const mine = me >= 0 ? s.answers[me] : null;
+  const canAnswer = s.phase === 'playing' && me >= 0 && !mine;
+  const revealed = s.phase === 'reveal';
+  main.innerHTML = `<div class="stmts">${s.statements.map((st, i) => {
+    const cls = ['stmt'];
+    if (revealed) cls.push(i === s.lie ? 'lie' : 'truth');
+    else if (mine && mine.choice === i) cls.push('picked');
+    const who = revealed
+      ? [0, 1].filter((p) => s.answers[p] && s.answers[p].choice === i).map((p) => `<span class="p${p}">${P(p)}</span>`).join('') : '';
+    const badge = revealed ? (i === s.lie ? '<span class="badge f">Lie</span>' : '<span class="badge t">True</span>') : '';
+    const src = revealed && st.source ? `<a class="src" href="${esc(st.source)}" target="_blank" rel="noopener">${esc(host(st.source))} ↗</a>` : '';
+    const inner = `<span class="l">${LETTERS[i]}</span><span class="tx">${badge}${esc(st.text)}${src}</span>${who ? `<span class="who">${who}</span>` : ''}`;
+    return revealed
+      ? `<div class="${cls.join(' ')}">${inner}</div>`
+      : `<button class="${cls.join(' ')}" data-i="${i}" ${canAnswer ? '' : 'disabled'}>${inner}</button>`;
+  }).join('')}</div>`;
+  main.querySelectorAll('button.stmt').forEach((b) => b.onclick = () => {
+    if (now() < s.startAt) return toast('Get ready…');
+    main.querySelectorAll('button.stmt').forEach((x) => x.disabled = true);
+    b.classList.add('picked');
+    act({ type: 'answer', choice: Number(b.dataset.i) });
+  });
+
+  if (revealed) {
+    $('truthBox').innerHTML = `<b>The truth:</b> ${esc(s.explanation)}`;
+    const nextReady = me >= 0 && s.next[me];
+    actions.innerHTML = me >= 0 ? `<button class="primary" id="nextBtn" ${nextReady ? 'disabled' : ''}>${s.round >= s.rounds ? 'See results' : 'Next round'}</button>` : '';
+    actions.insertAdjacentHTML('beforeend', `<span class="hint" id="nextHint"></span>`);
+    if ($('nextBtn')) $('nextBtn').onclick = () => act({ type: 'next' });
+  }
+}
+
+// timers, countdown and the message under the subject
+function tick() {
+  requestAnimationFrame(tick);
+  if (!s || $('game').style.display === 'none') return;
+  const big = $('big'), bar = $('barFill'), me = s.you;
+  let html = '', width = 0, time = '', counting = false;
+  if (s.phase === 'playing') {
+    const t = now();
+    if (t < s.startAt) {
+      counting = true;
+      html = `<div class="count">${Math.ceil((s.startAt - t) / 1000)}</div>`;
+      width = 100;
+    } else {
+      const left = Math.max(0, s.deadline - t);
+      width = (left / s.answerMs) * 100; time = Math.ceil(left / 1000) + 's';
+      const mine = me >= 0 && s.answers[me];
+      html = mine
+        ? `<div class="msg">Locked in after ${fmtS(mine.ms)}<small>${s.answers[1 - me] ? 'Revealing…' : 'Waiting for ' + P(1 - me) + '…'}</small></div>`
+        : me >= 0 ? `<div class="msg">🕵️ Two are true. Tap the lie!</div>` : `<div class="msg">Players are deciding…</div>`;
+    }
+  } else if (s.phase === 'reveal') {
+    const parts = [0, 1].map((p) => {
+      const a = s.answers[p];
+      if (!a) return `${P(p)}: no answer`;
+      return `${P(p)}: ${a.correct ? `✓ ${fmtS(a.ms)} · +${a.points}${a.first ? ' ⚡' : ''}` : '✗'}`;
+    });
+    const mine = me >= 0 ? s.answers[me] : null;
+    const head = me < 0 ? 'The lie was ' + LETTERS[s.lie] : mine && mine.correct ? 'You caught the lie!' : mine ? 'Fooled you!' : 'Time’s up!';
+    const silent = s.track && now() - s.revealAt > 3000 && !(lastPlayback.playing && lastPlayback.uri === s.uri);
+    html = `<div class="msg">${head}<small>${parts.join(' &nbsp;·&nbsp; ')}${silent ? '<br>No sound? Tap ▶ on the player below.' : ''}</small></div>`;
+    const left = Math.max(0, s.revealAt + s.revealMs - now());
+    width = (left / s.revealMs) * 100;
+    const nh = $('nextHint');
+    if (nh) {
+      const waiting = [0, 1].filter((p) => !s.next[p]).length;
+      nh.textContent = `Next in ${Math.ceil(left / 1000)}s${me >= 0 && s.next[me] && waiting ? ' · waiting for ' + s.players[1 - me].name : ''}`;
+    }
+  }
+  $('stage').classList.toggle('counting', counting);
+  if (big.dataset.html !== html) { big.innerHTML = html; big.dataset.html = html; }
+  bar.style.width = width + '%';
+  $('timeTxt').textContent = time;
+}
+requestAnimationFrame(tick);
+
+function copyLink(e) {
+  if (e) e.preventDefault();
+  const link = `${location.origin}/r/${code}`;
+  navigator.clipboard?.writeText(link).then(() => toast('Invite link copied'), () => toast(link));
+}
+
+$('createBtn').onclick = async () => {
+  try { const { code } = await api('/api/rooms', { kind: 'truths' }); enter(code); } catch (e) { toast(e.message); }
+};
+$('joinBtn').onclick = () => {
+  const c = $('joinCode').value.trim();
+  if (c.length !== 4) return toast('Room codes are 4 letters');
+  enter(c);
+};
+$('joinCode').onkeydown = (e) => { if (e.key === 'Enter') $('joinBtn').click(); };
+$('copyLink').onclick = copyLink;
+
+const m = location.pathname.match(/^\/r\/([A-Za-z]{4})/);
+if (m) {
+  if (localStorage.getItem('mc-name')) enter(m[1]);
+  else {
+    $('joinCode').value = m[1].toUpperCase();
+    $('createRow').innerHTML = `<button class="primary" id="joinInvite">Join room ${m[1].toUpperCase()}</button>`;
+    $('joinInvite').onclick = () => enter(m[1]);
+    $('nameInput').onkeydown = (e) => { if (e.key === 'Enter') enter(m[1]); };
+    $('nameInput').focus();
+  }
+}
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@ friend, play from two devices.
 |---|---|---|
 | **Musical Codes** | `/codes` | Co-op word game. Each player holds a secret key; give one-word clues so your partner finds all 15 secret tracks within 9 clues. |
 | **Name That Intro** | `/intro` | Versus. Both players hear the same song at the same moment and pick it from four options. Faster right answers score more; 10 songs per game. |
+| **Two Truths & a Track** | `/truths` | Versus. Three statements about an artist or song, one of them false. Spot the lie fast for more points; the reveal explains the truth and plays the song. 8 rounds per game. |
 
 No dependencies: plain Node.js, live updates over Server-Sent Events. Rooms live
 in memory and are dropped after 24 h without visitors.
@@ -30,8 +31,10 @@ server.js         rooms, seats, live updates, routing
 lib.js            shuffle / rotating deck helpers
 games/codes.js    Musical Codes rules
 games/intro.js    Name That Intro rules
+games/truths.js   Two Truths & a Track rules
 data/words.js     card pool for Musical Codes
-data/tracks.js    Spotify tracks for Name That Intro
+data/tracks.js    Spotify tracks (Name That Intro, Two Truths & a Track)
+data/truths.js    rounds for Two Truths & a Track, with sources
 public/           landing page and one page per game
 ```
 
@@ -49,3 +52,19 @@ A new game is a module in `games/` exporting `{ page, create, view, act }`, plus
   next game starts with ones you haven't heard yet.
 - To change the songs, edit `data/tracks.js` (the `id` is the part after
   `open.spotify.com/track/`).
+
+## Notes on Two Truths & a Track
+
+- Each round in `data/truths.js` is tied to a track in `data/tracks.js` by
+  `trackId` and has three true statements (each with the `source` it was checked
+  against) and one false one, plus an `explanation` of the truth shown at the
+  reveal. A round shows two of the true statements, picked at random, and the lie.
+- The true/false flags and sources are only sent to players at the reveal. Until
+  then each player sees their own pick (not whether it was right) and only that
+  the other player has answered.
+- Scoring mirrors Name That Intro: up to 1000 points for a fast right answer
+  (minimum 100), +100 for the quickest right answer, 25 seconds per round.
+- The round's song is cued under a mask while you guess and plays at the reveal.
+- Rounds are dealt from a shuffled deck, so Play again brings new ones.
+- When adding a round, only use facts you have checked in a reliable source, and
+  make sure the false statement is definitely false.
